@@ -8,7 +8,8 @@ a grey cat sits proudly, eyes closed in smug innocence, beside a
 huge overturned flowerpot; soil paw prints lead from the wreckage
 straight to its paws, plain yellow evidence markers dot the floor,
 and striped crime tape crosses the foreground. Not one letter.
-Writes /output/entry.png, plus a local entry.png copy.
+Writes /output/entry.png (MAKEFUN_OUTPUT_DIR if set), plus a
+best-effort local entry.png copy.
 """
 import math
 import os
@@ -259,15 +260,18 @@ def main():
     png = encode_png(downsample(draw()))
     assert len(png) <= 1048576, len(png)
     here = os.path.dirname(os.path.abspath(__file__))
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.png")
+    with open(path, "wb") as fh:
+        fh.write(png)
+    # Local copy is best-effort only: the grader mounts the repo
+    # read-only, so a failure here must never fail the run.
     try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.png"
-        with open(path, "wb") as fh:
+        with open(os.path.join(here, "entry.png"), "wb") as fh:
             fh.write(png)
     except OSError:
-        path = os.path.join(here, "entry.png")
-    with open(os.path.join(here, "entry.png"), "wb") as fh:
-        fh.write(png)
+        pass
     print(f"wrote {len(png)} bytes, {W}x{H} -> {path}")
 
 
